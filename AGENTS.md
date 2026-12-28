@@ -33,6 +33,7 @@ src/Worker, src/AppHost, src/ServiceDefaults       from stage 2
 src/Modules/<Name>/<Name>                          implementation
 src/Modules/<Name>/<Name>.Contracts                public commands, queries, events, DTOs
 tests/Architecture.Tests, tests/Integration.Tests, tests/<Name>.Tests
+tests/Architecture.Tests.Fixtures                  deliberate rule violations that prove the architecture tests work
 infra/terraform
 docs/prd.md
 docs/roadmap.md
@@ -59,14 +60,27 @@ dotnet build
 dotnet test
 dotnet format --verify-no-changes
 docker compose up --build
+bash scripts/compose-smoke-test.sh
+```
+ 
+From the Terraform step of stage 0 (`infra/terraform` does not exist yet):
+ 
+```bash
 terraform -chdir=infra/terraform fmt -check
 terraform -chdir=infra/terraform validate
 ```
  
+- Integration tests and the smoke test need a running Docker engine. Run one test project with `dotnet test --project tests/Architecture.Tests`.
+- Compose needs `POSTGRES_PASSWORD`, set in the shell or in a gitignored `.env` file. Use letters and digits only, for example from `openssl rand -hex 24`, because it becomes part of a connection string. PostgreSQL keeps the password from the first start of a volume.
+- Compose publishes the API on port 8080 and PostgreSQL on 5432, both on localhost only. Change them with `API_HOST_PORT` and `POSTGRES_HOST_PORT`.
+- The smoke test uses its own Compose project, `mealplanner-smoke`, and deletes only that project's data.
+- To run the API outside Docker, set its connection string once: `dotnet user-secrets --project src/Api set ConnectionStrings:MealPlanner "Host=localhost;Database=mealplanner;Username=mealplanner;Password=<password>"`. Then use `dotnet run --project src/Api`.
+- After changing packages, run `dotnet restore` and commit the updated `packages.lock.json` files.
+ 
 ## Architecture rules
  
 - A module references only other modules' `.Contracts` projects. Architecture tests enforce this.
-- Inside a module, `Domain` is the core: it references neither `Features` nor `Infrastructure`, and no EF Core, ASP.NET Core, MassTransit, Marten or AI packages. `Features` and `Infrastructure` may use `Domain`. Architecture tests enforce this (ADR 0010).
+- Inside a module, `Domain` is the core: it references neither `Features` nor `Infrastructure`, and no EF Core, ASP.NET Core, MassTransit, Marten or AI packages. `Features` and `Infrastructure` may use `Domain`. Architecture tests enforce this with an allow-list: only the module's own `Domain` namespace and the .NET base class library (ADRs 0010 and 0013).
 - Simple CRUD modules or features may omit `Domain`. Do not create empty layers for symmetry.
 - Handlers contain no transport code: no `HttpContext`, `IResult` or MassTransit `ConsumeContext`. Endpoints and consumers translate the request, call the handler and map its result.
 - Handlers use their own module's `DbContext` directly; do not add repository or unit-of-work wrappers. Add interfaces for external services (AI, object storage), placed next to the feature that uses them and implemented in `Infrastructure`.
@@ -131,6 +145,7 @@ terraform -chdir=infra/terraform validate
  
 - New behaviour comes with tests. A bug fix starts with a failing regression test when practical.
 - Integration tests use Testcontainers with real PostgreSQL, not the EF Core in-memory provider.
+- A new or changed architecture rule needs a fixture that breaks it (ADR 0013).
 - Never delete, skip or weaken a test merely to make the build pass. Report the failure and its cause.
 - Run targeted tests first, then the relevant broader suite. Run architecture tests after changing module boundaries and integration tests after changing persistence or API behaviour.
 - Run build, tests and formatting before finishing when the repository and task permit it.
