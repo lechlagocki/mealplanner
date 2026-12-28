@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>MealPlanner.Modules.Recipes.Contracts</AssemblyName>
+    <RootNamespace>MealPlanner.Modules.Recipes.Contracts</RootNamespace>
+  </PropertyGroup>
+
+</Project>

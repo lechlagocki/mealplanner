@@ -1,0 +1,2 @@
+# LF everywhere, so formatting checks give the same result on Windows and in Linux CI.
+* text=auto eol=lf

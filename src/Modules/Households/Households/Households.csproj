@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>MealPlanner.Modules.Households</AssemblyName>
+    <RootNamespace>MealPlanner.Modules.Households</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Households.Contracts/Households.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

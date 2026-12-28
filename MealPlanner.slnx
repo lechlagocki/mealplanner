@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Api/Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Households/">
+    <Project Path="src/Modules/Households/Households.Contracts/Households.Contracts.csproj" />
+    <Project Path="src/Modules/Households/Households/Households.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/MealPlanning/">
+    <Project Path="src/Modules/MealPlanning/MealPlanning.Contracts/MealPlanning.Contracts.csproj" />
+    <Project Path="src/Modules/MealPlanning/MealPlanning/MealPlanning.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Recipes/">
+    <Project Path="src/Modules/Recipes/Recipes.Contracts/Recipes.Contracts.csproj" />
+    <Project Path="src/Modules/Recipes/Recipes/Recipes.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Shopping/">
+    <Project Path="src/Modules/Shopping/Shopping.Contracts/Shopping.Contracts.csproj" />
+    <Project Path="src/Modules/Shopping/Shopping/Shopping.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Architecture.Tests.Fixtures/Architecture.Tests.Fixtures.csproj" />
+    <Project Path="tests/Architecture.Tests/Architecture.Tests.csproj" />
+    <Project Path="tests/Integration.Tests/Integration.Tests.csproj" />
+  </Folder>
+</Solution>
