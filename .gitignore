@@ -424,3 +424,25 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# --- MealPlanner ---
+# Private evaluation samples (real recipes, screenshots)
+evals/private/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Terraform (.terraform.lock.hcl is committed on purpose)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+*.tfplan
+
+# Frontend
+node_modules/
+dist/
