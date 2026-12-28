@@ -1,6 +1,6 @@
 # AGENTS.md
  
-Private meal planner for one household (two people), also a learning project. Product requirements: `docs/prd.md`. Delivery plan: `docs/roadmap.md`. Current state: `docs/status.md`. Architecture decisions: `docs/adr/`.
+Private meal planner for one household, also a learning project. Product requirements: `docs/prd.md`. Delivery plan: `docs/roadmap.md`. Current state: `docs/status.md`. Architecture decisions: `docs/adr/`.
  
 **Current stage: 0 (foundation and deployment).** Do not implement features assigned to later stages unless explicitly approved.
  
@@ -74,10 +74,15 @@ terraform -chdir=infra/terraform validate
 - Each module owns its database schema. No cross-module joins or foreign keys.
 - Use CQRS with one database: separate command and query handlers, plain classes, no separate read store unless a current requirement justifies one.
 - Every household-owned row has a `HouseholdId`; every query and write is scoped to an authorized household. A client-supplied `HouseholdId` is not proof of authorization.
-- Resolve household access through the authenticated user's household membership and role.
+- Resolve household access on the server through the signed-in account's household and access role (ADRs 0007 and 0011).
 - New endpoints and application operations that access household data need isolation/authorization tests, including attempts to access another household's data.
 - Recipe definitions and nutritional information belong to Recipes. Meal occurrences, cooking instances and consumed portions belong to MealPlanning (ADR 0009).
 - A cooking/consumption record preserves the recipe version and nutritional inputs or calculated snapshot used at the time. Later recipe edits must not silently rewrite historical consumption.
+- Correcting a cooking instance recalculates all linked consumption entries; editing a recipe never does (ADRs 0009 and 0011).
+- Never assume a fixed number of household members. A participant is a member or a guest; an account is optional for both (ADR 0011).
+- A participant is not a user account. Consumption entries reference the participant; never assume that the signed-in user is the person being logged.
+- Permissions come from the account's access role (owner, editor, limited), never from being a member or a guest. New endpoints deny limited accounts by default and need a test for that role.
+- Body data and nutrition targets follow ADR 0012: body data is visible only to the person it describes, is never logged and is never sent to an AI model.
 - Domain calculations (nutrition, portions, unit conversions where defined) are deterministic, plain tested code. A model never computes authoritative nutritional values.
 - Do not add abstractions, services or patterns without a current use. Propose an ADR first for material architectural changes.
 - Modules read each other's data through interfaces in `.Contracts`, called in-process (ADR 0001). A module never writes another module's data. No HTTP calls between modules.
