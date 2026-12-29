@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Deliberately breaks the architecture rules. Only Architecture.Tests may reference this project. -->
+  <PropertyGroup>
+    <AssemblyName>Fixture</AssemblyName>
+    <RootNamespace>Fixture</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <AssemblyName>MealPlanner.Api</AssemblyName>
+    <RootNamespace>MealPlanner.Api</RootNamespace>
+    <UserSecretsId>mealplanner-api</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Modules/Households/Households/Households.csproj" />
+    <ProjectReference Include="../Modules/MealPlanning/MealPlanning/MealPlanning.csproj" />
+    <ProjectReference Include="../Modules/Recipes/Recipes/Recipes.csproj" />
+    <ProjectReference Include="../Modules/Shopping/Shopping/Shopping.csproj" />
+  </ItemGroup>
+
+</Project>

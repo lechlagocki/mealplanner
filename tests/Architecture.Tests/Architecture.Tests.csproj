@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>MealPlanner.Architecture.Tests</AssemblyName>
+    <RootNamespace>MealPlanner.Architecture.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="TngTech.ArchUnitNET" />
+    <PackageReference Include="xunit.v3" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Architecture.Tests.Fixtures/Architecture.Tests.Fixtures.csproj" />
+    <ProjectReference Include="../../src/Modules/Households/Households/Households.csproj" />
+    <ProjectReference Include="../../src/Modules/MealPlanning/MealPlanning/MealPlanning.csproj" />
+    <ProjectReference Include="../../src/Modules/Recipes/Recipes/Recipes.csproj" />
+    <ProjectReference Include="../../src/Modules/Shopping/Shopping/Shopping.csproj" />
+  </ItemGroup>
+
+</Project>
