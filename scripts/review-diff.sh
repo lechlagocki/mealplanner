@@ -11,7 +11,10 @@ base_ref="${1:-origin/main}"
 base="$(git merge-base "$base_ref" HEAD)"
 
 # A file can have a staged change that the working tree no longer shows, although "git commit" would include it.
-staged_differs="$(comm -12 <(git diff --cached --name-only | sort) <(git diff --name-only | sort))"
+# Untracked files count too: a file can be staged as deleted and exist again. Renames are split into both paths.
+staged_differs="$(comm -12 \
+  <(git diff --cached --name-only --no-renames | sort -u) \
+  <({ git diff --name-only --no-renames; git ls-files --others --exclude-standard; } | sort -u))"
 
 temporary_index="$(mktemp)"
 trap 'rm -f "$temporary_index"' EXIT

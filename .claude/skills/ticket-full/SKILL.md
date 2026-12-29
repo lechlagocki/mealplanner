@@ -37,7 +37,7 @@ If the user did not invoke this skill, follow "Starting the full flow without be
 10. Delegate to `tester` in verification mode with the diff path, plan, test matrix and the tests Developer already ran. It selects and runs the tests affected by the change, directly and transitively, and runs the full suite only where "Test selection" in `docs/agentic-sdlc.md` calls for it.
 11. Run `bash scripts/review-diff.sh` again. If the checksum differs, Tester changed files: stop and show the user the difference.
 12. Delegate to `code-reviewer` with the diff path, acceptance criteria and relevant ADRs. It must read the complete diff and surrounding code and report concrete findings with severity, file/line, failure scenario and proposed fix.
-13. If findings exist within the approved scope, send them to `developer` for correction. Allow at most two correction rounds. After each round, run the diff script again, have `tester` rerun only the tests affected by the correction, and ask `code-reviewer` to recheck the affected diff.
+13. If findings exist within the approved scope, send them to `developer` for correction. Allow at most two correction rounds. In every round, repeat steps 9-12 in full: refresh the diff and note the checksum, have `tester` rerun only the tests affected by the correction, run the script again and stop if the checksum differs, then have `code-reviewer` recheck the affected parts of the fresh diff.
 14. If a finding requires scope expansion, a new package/technology, an ADR, a product decision or a security/permission trade-off, stop and obtain explicit user approval before changing it.
 
 ## 5. Finish
