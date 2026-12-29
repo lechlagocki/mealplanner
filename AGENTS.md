@@ -1,6 +1,6 @@
 # AGENTS.md
  
-Private meal planner for one household, also a learning project. Product requirements: `docs/prd.md`. Delivery plan: `docs/roadmap.md`. Current state: `docs/status.md`. Architecture decisions: `docs/adr/`.
+Private meal planner for one household, also a learning project. Product requirements: `docs/prd.md`. Delivery plan: `docs/roadmap.md`. Current state: `docs/status.md`. Architecture decisions: `docs/adr/`. Agent workflow: `docs/agentic-sdlc.md`.
  
 **Current stage: 0 (foundation and deployment).** Do not implement features assigned to later stages unless explicitly approved.
  
@@ -8,6 +8,7 @@ Private meal planner for one household, also a learning project. Product require
  
 - Build a useful application for one household while learning modern .NET, cloud, messaging and AI engineering.
 - Prefer the simplest design that satisfies a current requirement. Do not add speculative abstractions or infrastructure for hypothetical future scale.
+- `AGENTS.md`, accepted ADRs, the PRD and other project documents take priority over general advice. Where they are silent, follow mature industry standards and common patterns that fit the project's requirements and scope. Do not apply patterns that pay off only at large scale.
 - Keep the application portable beyond Azure. Azure-specific services belong behind infrastructure or adapter boundaries where practical.
 - Product usefulness and reliable delivery take priority over adding technologies for learning alone.
  
@@ -61,6 +62,7 @@ dotnet test
 dotnet format --verify-no-changes
 docker compose up --build
 bash scripts/compose-smoke-test.sh
+bash scripts/review-diff.sh
 ```
  
 From the Terraform step of stage 0 (`infra/terraform` does not exist yet):
@@ -70,10 +72,12 @@ terraform -chdir=infra/terraform fmt -check
 terraform -chdir=infra/terraform validate
 ```
  
-- Integration tests and the smoke test need a running Docker engine. Run one test project with `dotnet test --project tests/Architecture.Tests`.
+- Integration tests and the smoke test need a running Docker engine. Run one test project with `dotnet test --project tests/Architecture.Tests`; add `--filter-class <full class name>` or `--filter-namespace <namespace>` to run part of it.
 - Compose needs `POSTGRES_PASSWORD`, set in the shell or in a gitignored `.env` file. Use letters and digits only, for example from `openssl rand -hex 24`, because it becomes part of a connection string. PostgreSQL keeps the password from the first start of a volume.
 - Compose publishes the API on port 8080 and PostgreSQL on 5432, both on localhost only. Change them with `API_HOST_PORT` and `POSTGRES_HOST_PORT`.
 - The smoke test uses its own Compose project, `mealplanner-smoke`, and deletes only that project's data.
+- `scripts/review-diff.sh` writes all changes since `origin/main`, including uncommitted and new files, to the gitignored `artifacts/review/changes.diff` for review, and prints a checksum.
+- On Windows, run the `bash` scripts with Git Bash. In PowerShell, plain `bash` usually starts WSL and can fail with `execvpe(/bin/bash) failed`; use `& "C:\Program Files\Git\bin\bash.exe" scripts/<name>.sh` instead.
 - To run the API outside Docker, set its connection string once: `dotnet user-secrets --project src/Api set ConnectionStrings:MealPlanner "Host=localhost;Database=mealplanner;Username=mealplanner;Password=<password>"`. Then use `dotnet run --project src/Api`.
 - After changing packages, run `dotnet restore` and commit the updated `packages.lock.json` files.
  
@@ -191,6 +195,19 @@ The repository is the source of truth. Another agent (or the same agent after a 
 2. **Approved implementation:** after the user approves the plan, make local code and documentation changes within the approved scope; create local branches; run local builds, tests and containers.
 3. **Controlled operations:** pushing, merging, deploying, applying Terraform, creating or deleting cloud resources, changing production data, or incurring new paid costs always require explicit approval for that operation.
  
+### Workflow modes
+
+Use one of the two repository skills when the task is suitable for issue-based delivery:
+
+- `/ticket` is the simple flow: Planner subagent -> human plan approval -> Developer subagent -> main-agent verification and diff check. It uses two specialist agents; normal tests and quality gates still apply.
+- `/ticket-full` is the full flow: Planner -> Architect -> Tester (test strategy) -> human plan approval -> Developer -> Tester (execution/coverage check) -> Reviewer -> bounded correction and re-verification.
+
+The main conversation remains the orchestrator. The selected mode changes the amount of independent analysis, not the engineering standards or permission boundaries. Both modes must stay within the approved issue scope and current roadmap stage. Neither mode may push, merge, deploy, apply Terraform, create/delete cloud resources or modify production data without separate explicit approval.
+
+Both modes are optional until their roadmap experiments (`/ticket` in Stage 1a, `/ticket-full` after Stage 1b); until then the task workflow below is enough. After that, use `/ticket` by default for routine work and `/ticket-full` for cross-module, security, identity, persistence, migration, messaging, AI workflow or other high-risk changes.
+
+The agent may start `/ticket-full` itself for a complex or high-risk task. Before the Stage 1b experiment, or when the need is not clear, it asks first; otherwise it says why it chose the full flow. Create the issue branch after plan approval. Offer a commit at the end, but commit only when the user approves or asks for it. See `docs/agentic-sdlc.md` for the detailed sequence and tool-specific usage.
+
 ### Task workflow
  
 1. Read `docs/status.md`, then relevant PRD, roadmap and ADR sections.
@@ -207,4 +224,3 @@ The repository is the source of truth. Another agent (or the same agent after a 
 - Never perform destructive Git operations or rewrite shared history.
 - Never reset, truncate, drop or overwrite non-disposable data stores.
 - Never weaken security, authorization, tests or quality gates to get a green build.
- 

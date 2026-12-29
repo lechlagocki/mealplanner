@@ -13,20 +13,22 @@ Stage 0: foundation and deployment (planned until 2027-01-17).
 - Documentation baseline updated to PRD v0.11; `AGENTS.md`, status and roadmap aligned.
 - ADRs 0001–0012 written and reviewed for consistency with the roadmap. ADR 0006 is still a proposal.
 - Decision recorded on 2026-12-22: portion logging moves from Stage 3 to Stage 1; ingredient changes remain in Stage 2.
+- Decision recorded on 2026-12-29: three learning experiments (`/ticket`, `/ticket-full` and a small RAG over the public docs) are added to the roadmap, 19–22 hours in addition to the stages. If time is short, the target completion date moves first.
 - Roadmap starts on 2026-12-27. Decision recorded on 2026-12-28: Stage 1 is extended by two weeks and split into releases 1a and 1b; planned completion is 2027-08-15.
 - Decision recorded on 2026-12-27: Docker Compose first, Aspire from Stage 2; Compose remains the hosting format (ADR 0008).
-- Solution skeleton on branch `feat/skeleton`: API with `/health/live` and `/health/ready`, four empty modules with Contracts, architecture tests with violating fixtures, integration tests, Dockerfile, `compose.yaml`, smoke test and CI workflow (ADR 0013). Build, format check, tests and smoke test pass locally.
+- GitHub repository configured: squash-only pull requests to `main` with `build-test` and `compose-smoke` as required checks, Copilot review, secret scanning with push protection, Dependabot alerts, and CodeQL for C# and GitHub Actions.
+- Solution skeleton merged in pull request #2, with CI passing: API with `/health/live` and `/health/ready`, four empty modules with Contracts, architecture tests with violating fixtures, integration tests, Dockerfile, `compose.yaml`, smoke test and CI workflow (ADR 0013).
 
 ## In progress
 
-- Skeleton review and merge: the CI workflow has not run on GitHub yet.
+- Agent workflow on branch `feature/extend-agentic-sdlc`: `/ticket` and `/ticket-full` for Claude Code and GitHub Copilot (`docs/agentic-sdlc.md`). Neither has been run on a real issue yet; both are optional until their roadmap experiments.
 
 ## Next steps
 
-1. Create the public GitHub repository; enable secret scanning and push protection; protect `main` from direct pushes.
-2. Push `feat/skeleton`, confirm that CI passes and merge it. Then make the `build-test` and `compose-smoke` checks required on `main`.
-3. Confirm the PostgreSQL provider and deployed topology, then implement Terraform, GitHub Actions OIDC and the empty application deployment in Container Apps.
-4. Add a documented backup/restore approach before real household data is entered.
+1. Review and merge the agent workflow.
+2. Confirm the PostgreSQL provider and deployed topology (#3).
+3. Add Terraform for the Azure learning environment (#4), then deploy the empty application through GitHub Actions OIDC (#5).
+4. Document and test backup and restore (#6) before real household data is entered.
 5. Before Stage 2, collect screenshots of at least 10 recipes, including difficult cases, in `evals/private/`; define scoring rules and test extraction. Never commit or publish these assets.
 
 ## Open decisions
