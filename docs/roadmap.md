@@ -26,7 +26,23 @@
 
 Stage 1 has two releases so that the application is in daily use before the extras are built. Stages 1a and 1b together take 72 hours over seven weeks, about 10 hours per week. If 1a slips, 1b may move after Stage 2; it must not delay the Stage 2 import workflow.
 
+## Learning experiments
+
+These experiments build hands-on experience with agentic SDLC and RAG before targeted job applications start in the second half of April 2027. They are additional to the stages above: no stage is shortened or removed to make room for them.
+
+| When | Experiment | Done when | Estimated effort |
+|---|---|---|---:|
+| During Stage 1a, after two or three issues done by hand | `/ticket` simple flow: Planner -> human plan approval -> Developer (including tests) -> main-agent verification and diff check. No specialist architecture/test/reviewer chain. | One real issue is completed with it; plan approval is explicit; tests and quality gates pass; no push or merge occurs without approval. | 3–4 h |
+| After Stage 1b, planned 13–14 March | `/ticket-full` role-based flow: orchestrator with Planner, Architect, Tester, Developer and Reviewer. Run one real issue through it, and run the same issue through `/ticket` from the same starting commit. | A short comparison records time, usage, defects found, test gaps, review findings and corrections needed, then decides when each mode is worth using. | 8 h |
+| After Stage 2, planned for the week of 19 April | Small RAG over this repository's public docs and ADRs, using pgvector and answers with citations | 20 test questions with known answers are measured, including questions the docs cannot answer, where it must say so | 8–10 h |
+
+- Estimated total: 19–22 hours, not included in the effort summary. With them, the plan is about 375 hours.
+- Fit the experiments around the stages. If there is not enough time, move the target completion date instead of dropping a stage or an experiment.
+- The RAG experiment is separate from the application code. It prepares for Stage 5 and does not replace it.
+
 ## Cut order when short on time
+
+Moving the target completion date comes first. Use this order only if the date cannot move.
 
 1. Stage 6 AWS portability exercise.
 2. AI Search spike or other optional managed-search experiments.
