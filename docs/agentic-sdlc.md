@@ -93,7 +93,7 @@ The full flow uses the complete role set and two explicit verification perspecti
 ### Implementation and verification
 
 5. **Developer (write-enabled):** implement the approved plan and tests. Keep the diff focused. Run targeted local checks and report exact commands/results.
-6. **Tester (verification stage):** independently work out what the change affects, directly and transitively, and run those tests (see "Test selection"); report failures, tests left out, missing coverage and anything that could not be verified. Tester does not edit production or test files. The main agent runs `scripts/review-diff.sh` before and after this step; a different checksum means files were changed.
+6. **Tester (verification stage):** independently work out what the change affects, directly and transitively, and run those tests (see "Test selection"); report failures, tests left out, missing coverage and anything that could not be verified. Tester does not edit production or test files. The main agent runs `scripts/review-diff.sh` before and after this step; a different checksum means files were changed. The checksum does not cover files ignored by Git.
 7. **Reviewer (read-only):** read the complete diff from `artifacts/review/changes.diff`, written by `scripts/review-diff.sh` because Reviewer has no shell. Inspect it against requirements, ADRs, security/privacy, data integrity, module boundaries, tests and stage scope. Findings must cite file/line, describe a concrete failure scenario and propose a correction. Do not manufacture style-only findings.
 8. **Correction loop:** if there are actionable findings within the approved scope, send them to Developer. Allow at most two correction rounds before stopping and reporting remaining issues. After each correction, Tester reruns affected checks and Reviewer rechecks the affected diff. If a finding requires scope expansion or a new architectural decision, stop for user approval instead.
 9. **Main-agent final verification:** inspect the final diff, run only checks that are missing or affected by later changes, update docs/status and report actual evidence.
@@ -156,7 +156,7 @@ An override from the user always wins over these defaults. In Claude Code, the e
 | Architect and Reviewer cannot edit or run commands | Enforced by their tool list | Enforced by their tool list |
 | Planner runs only read-only `gh` commands | Enforced by `.claude/hooks/planner-command-guard.mjs` (needs Node.js; without it, every command is blocked) | Instruction only; check the command before approving it |
 | Push, PR merge, `terraform apply` and `terraform destroy` need approval | `.claude/settings.json` always asks, also for subagents | Instruction only; keep tool approvals enabled |
-| Tester does not change files | Detected by the checksum from `scripts/review-diff.sh`, not prevented | Same |
+| Tester does not change files | Changes to files visible to Git are detected by the checksum from `scripts/review-diff.sh`, not prevented. Changes to ignored files, such as `.env` or `evals/private/`, are not detected; not touching them is instruction only | Same |
 | Plan approval before editing | Instruction only | Instruction only |
 
 The Claude Code permission rules match command text. They catch the usual forms, not every possible spelling, so they are a safety net and not a security boundary. The `Main` ruleset on GitHub remains the actual protection for `main`.

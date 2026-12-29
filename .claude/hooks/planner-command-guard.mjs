@@ -3,7 +3,11 @@
 // Exit code 2 blocks the call and returns stderr to the agent.
 import { readFileSync } from 'node:fs';
 
-const allowed = /^gh (issue (view|list|status)|pr (view|list))( [\w\-=,.:/#@"' ]*)?$/;
+// Options are listed one by one: --jq, for example, can print environment variables, including tokens.
+const value = String.raw`(?:"[\w\-=,.:/#@ ]*"|'[\w\-=,.:/#@ ]*'|\w[\w\-,.:/@]*)`;
+const option = `--comments|--(?:json|state|limit|label|search|author|assignee|milestone)(?:=| +)${value}`;
+const target = String.raw`\d+|https://github\.com/[\w.\-]+/[\w.\-]+/(?:issues|pull)/\d+`;
+const allowed = new RegExp(`^gh (?:issue (?:view|list|status)|pr (?:view|list))(?: +(?:${option}|${target}))*$`);
 
 let command;
 try {
@@ -15,7 +19,8 @@ try {
 if (typeof command !== 'string' || !allowed.test(command.trim())) {
   console.error(
     'Blocked: the planner may run only "gh issue view|list|status" and "gh pr view|list", one plain command at a time, ' +
-      'without pipes, redirects or --jq expressions. Use Read, Grep and Glob for repository files.',
+      'with a number or URL and --json, --comments, --state, --limit, --label, --search, --author, --assignee or --milestone. ' +
+      'Other options, such as --jq, --template and --web, are not allowed. Use Read, Grep and Glob for repository files.',
   );
   process.exit(2);
 }
