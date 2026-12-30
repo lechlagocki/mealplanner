@@ -63,6 +63,7 @@ dotnet format --verify-no-changes
 docker compose up --build
 bash scripts/compose-smoke-test.sh
 bash scripts/review-diff.sh
+node scripts/check-agent-config.mjs
 ```
  
 From the Terraform step of stage 0 (`infra/terraform` does not exist yet):
@@ -77,6 +78,7 @@ terraform -chdir=infra/terraform validate
 - Compose publishes the API on port 8080 and PostgreSQL on 5432, both on localhost only. Change them with `API_HOST_PORT` and `POSTGRES_HOST_PORT`.
 - The smoke test uses its own Compose project, `mealplanner-smoke`, and deletes only that project's data.
 - `scripts/review-diff.sh` writes all changes since `origin/main`, including uncommitted and new files, to the gitignored `artifacts/review/changes.diff` for review, and prints a checksum.
+- `scripts/check-agent-config.mjs` checks the agent, skill, hook and settings files. Run it after changing any of them; it needs Node.js.
 - On Windows, run the `bash` scripts with Git Bash. In PowerShell, plain `bash` usually starts WSL and can fail with `execvpe(/bin/bash) failed`; use `& "C:\Program Files\Git\bin\bash.exe" scripts/<name>.sh` instead.
 - To run the API outside Docker, set its connection string once: `dotnet user-secrets --project src/Api set ConnectionStrings:MealPlanner "Host=localhost;Database=mealplanner;Username=mealplanner;Password=<password>"`. Then use `dotnet run --project src/Api`.
 - After changing packages, run `dotnet restore` and commit the updated `packages.lock.json` files.
@@ -202,7 +204,7 @@ Use one of the two repository skills when the task is suitable for issue-based d
 - `/ticket` is the simple flow: Planner subagent -> human plan approval -> Developer subagent -> main-agent verification and diff check. It uses two specialist agents; normal tests and quality gates still apply.
 - `/ticket-full` is the full flow: Planner -> Architect -> Tester (test strategy) -> human plan approval -> Developer -> Tester (execution/coverage check) -> Reviewer -> bounded correction and re-verification.
 
-The main conversation remains the orchestrator. The selected mode changes the amount of independent analysis, not the engineering standards or permission boundaries. Both modes must stay within the approved issue scope and current roadmap stage. Neither mode may push, merge, deploy, apply Terraform, create/delete cloud resources or modify production data without separate explicit approval.
+The main conversation remains the orchestrator. The user decides on the plan and the architecture in both modes; agents propose. Each role reads only the context listed for it in `docs/agentic-sdlc.md`. The selected mode changes the amount of independent analysis, not the engineering standards or permission boundaries. Both modes must stay within the approved issue scope and current roadmap stage. Neither mode may push, merge, deploy, apply Terraform, create/delete cloud resources or modify production data without separate explicit approval.
 
 Both modes are optional until their roadmap experiments (`/ticket` in Stage 1a, `/ticket-full` after Stage 1b); until then the task workflow below is enough. After that, use `/ticket` by default for routine work and `/ticket-full` for cross-module, security, identity, persistence, migration, messaging, AI workflow or other high-risk changes.
 
