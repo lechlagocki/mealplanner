@@ -5,7 +5,7 @@ How to run `/ticket` and `/ticket-full` in Claude Code and GitHub Copilot. The w
 ## The two commands
 
 - `/ticket [issue or task]` — Simple: Planner (developer-ready plan) -> human plan approval -> Developer -> main-agent verification and diff review. Two specialist agents.
-- `/ticket-full [issue or task]` — Full: Planner (requirements and tasks) -> Architect (technical design) -> Tester (test plan) -> human plan approval -> Developer -> Tester (execution) -> Reviewer -> bounded corrections and re-verification. Five specialist agents.
+- `/ticket-full [issue or task]` — Full: Planner (requirements and tasks) -> human plan approval -> Architect (technical design) -> Tester (test plan) -> human design approval -> Developer -> Tester (execution) -> Reviewer -> bounded corrections and re-verification. Five specialist agents.
 
 The main chat agent is the orchestrator in both modes. The mode changes the number of independent specialist roles, not test standards or approval boundaries.
 
@@ -26,7 +26,7 @@ The main chat agent is the orchestrator in both modes. The mode changes the numb
 2. Check that the skills appear when you type `/`; the two expected commands are `/ticket` and `/ticket-full`.
 3. For an issue, invoke `/ticket 42` or `/ticket-full 42`. You can also pass a plain task description instead of an issue number.
 4. Answer Planner's questions about gaps, contradictions and, in Simple, the architecture choices; it then completes the plan. If you already have an approach in mind, add it to the command, for example `/ticket 42, store categories as a separate table`.
-5. Review the plan and, in Full, the technical design. The workflow must stop and wait. Reply with explicit approval such as `Approved. Implement exactly this plan.` or request changes. You can also give your own approach, or reject the proposal and ask for a new one.
+5. Review the plan. In Full there are two approvals: first the plan, before Architect starts, then the technical design with the test plan. The workflow must stop and wait each time. Reply with explicit approval such as `Approved. Implement exactly this plan.` or request changes. You can also give your own approach, or reject the proposal and ask for a new one.
 6. Review the final diff and actual test output yourself. Do not approve push/merge/deployment as part of the plan approval unless you separately intend that operation.
 7. Use default permission mode; do not use `--dangerously-skip-permissions` or bypass permissions for this workflow.
 
@@ -71,6 +71,7 @@ The current roadmap intentionally delays real `/ticket` use until after two or t
 - [ ] In Full, Planner returns tasks without a technical design, and Architect returns a design per task.
 - [ ] In Simple, Planner asks you to choose between material architecture options instead of choosing itself.
 - [ ] Planner opens no source or test files, and Developer opens no unrelated modules or tests.
+- [ ] In Full, Architect starts only after plan approval, and Developer only after design approval.
 - [ ] No changes occur before explicit plan approval.
 - [ ] A test run in Simple uses Planner and Developer only.
 - [ ] A test run in Full uses Planner, Architect, Tester, Developer and Reviewer.
