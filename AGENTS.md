@@ -202,13 +202,13 @@ The repository is the source of truth. Another agent (or the same agent after a 
 Use one of the two repository skills when the task is suitable for issue-based delivery:
 
 - `/ticket` is the simple flow: Planner subagent -> human plan approval -> Developer subagent -> main-agent verification and diff check. It uses two specialist agents; normal tests and quality gates still apply.
-- `/ticket-full` is the full flow: Planner -> Architect -> Tester (test strategy) -> human plan approval -> Developer -> Tester (execution/coverage check) -> Reviewer -> bounded correction and re-verification.
+- `/ticket-full` is the full flow: Planner -> human plan approval -> Architect -> Tester (test strategy) -> human design approval -> Developer -> Tester (execution/coverage check) -> Reviewer -> bounded correction and re-verification.
 
 The main conversation remains the orchestrator. The user decides on the plan and the architecture in both modes; agents propose. Each role reads only the context listed for it in `docs/agentic-sdlc.md`. The selected mode changes the amount of independent analysis, not the engineering standards or permission boundaries. Both modes must stay within the approved issue scope and current roadmap stage. Neither mode may push, merge, deploy, apply Terraform, create/delete cloud resources or modify production data without separate explicit approval.
 
 Both modes are optional until their roadmap experiments (`/ticket` in Stage 1a, `/ticket-full` after Stage 1b); until then the task workflow below is enough. After that, use `/ticket` by default for routine work and `/ticket-full` for cross-module, security, identity, persistence, migration, messaging, AI workflow or other high-risk changes.
 
-The agent may start `/ticket-full` itself for a complex or high-risk task. Before the Stage 1b experiment, or when the need is not clear, it asks first; otherwise it says why it chose the full flow. Create the issue branch after plan approval. Offer a commit at the end, but commit only when the user approves or asks for it. See `docs/agentic-sdlc.md` for the detailed sequence and tool-specific usage.
+The agent may start `/ticket-full` itself for a complex or high-risk task. Before the Stage 1b experiment, or when the need is not clear, it asks first; otherwise it says why it chose the full flow. Create the issue branch after plan approval, in the full flow after design approval. Offer a commit at the end, but commit only when the user approves or asks for it. See `docs/agentic-sdlc.md` for the detailed sequence and tool-specific usage.
 
 ### Task workflow
  

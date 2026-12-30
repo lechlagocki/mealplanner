@@ -23,7 +23,7 @@ Use Simple by default. Do not choose Full just because it is available. Both mod
 - After the experiment, for a clear match: say in one or two sentences why Full fits and that it uses five specialist agents, then start.
 - If the user declines or asks for something lighter, follow that and do not propose Full again for the same task.
 
-Starting Full never replaces the plan approval in step 4 of the flow.
+Starting Full never replaces the plan approval and the design approval in the flow.
 
 ## Common rules for both modes
 
@@ -39,7 +39,7 @@ Starting Full never replaces the plan approval in step 4 of the flow.
 
 ## Branches and commits
 
-- After plan approval and before the first edit, the main agent creates the branch from an up-to-date `main`, for example `feat/42-recipe-categories` or `fix/57-portion-rounding`. If the current branch already belongs to the issue, it stays there.
+- After plan approval (in Full, design approval) and before the first edit, the main agent creates the branch from an up-to-date `main`, for example `feat/42-recipe-categories` or `fix/57-portion-rounding`. If the current branch already belongs to the issue, it stays there.
 - Specialist agents never create or switch branches, stage or commit.
 - At the end the main agent may offer a commit, but never requires one. The user can approve it, review and commit the changes themselves, or review first and ask the agent to commit later. Uncommitted changes are a normal end state.
 - Approval to commit is not approval to push.
@@ -87,18 +87,19 @@ The full flow uses the complete role set and two explicit verification perspecti
 ### Before implementation
 
 1. **Planner (read-only):** read and challenge the GitHub issue as in Simple, and stop for the user's answers if a question blocks the plan. Return an architect-ready plan: acceptance criteria, scope, affected components, tasks and risks, without a technical design. List architecture decisions without making them.
-2. **Architect (read-only):** read the issue, Planner's plan, ADRs, project documents and code, and produce the technical design for each task: components, data, contracts, interactions, permissions and constraints. Recommend an option for each open decision and draft an ADR where one is needed. Do not question the business requirements. A task that cannot be designed as written goes back to Planner once, and Architect then updates the design once.
-3. **Tester (read-only at planning stage):** derive a test matrix from the acceptance criteria and design. Identify unit, integration, architecture, security/isolation, negative and failure-path tests as applicable.
-4. **Human review and approval:** the user reviews what Planner and Architect propose. Present the consolidated plan, technical design, ADR drafts, test matrix, assumptions and unresolved decisions. Stop until approved. If the design depends on a material unresolved decision, do not implement around it.
+2. **Human plan approval:** the user reviews what Planner proposes and decides what will be done. Stop until approved, so that Architect and Tester never work on a plan the user has not accepted. This does not allow implementation.
+3. **Architect (read-only):** read the issue, the approved plan, ADRs, project documents and code, and produce the technical design for each task: components, data, contracts, interactions, permissions and constraints. Recommend an option for each open decision and draft an ADR where one is needed. Do not question the business requirements. A task that cannot be designed as written goes back to Planner once, and Architect then updates the design once. A change to scope or acceptance criteria needs a new plan approval.
+4. **Tester (read-only at planning stage):** derive a test matrix from the acceptance criteria and design. Identify unit, integration, architecture, security/isolation, negative and failure-path tests as applicable.
+5. **Human design approval:** the user reviews what Architect proposes and decides how it will be done. Present the technical design, the approved plan with any changes marked, ADR drafts, test matrix, assumptions and unresolved decisions. Stop until approved. If the user changes scope or acceptance criteria here, or rejects the plan, Planner first updates or replaces the plan, and the user approves it as in step 2. Only then do Architect and Tester update their work. If the design depends on a material unresolved decision, do not implement around it.
 
 ### Implementation and verification
 
-5. **Developer (write-enabled):** implement the approved plan according to the approved design, with its tests and ADRs. Keep the diff focused. Run targeted local checks and report exact commands/results.
-6. **Tester (verification stage):** independently work out what the change affects, directly and transitively, and run those tests (see "Test selection"); report failures, tests left out, missing coverage and anything that could not be verified. Tester does not edit production or test files. The main agent runs `scripts/review-diff.sh` before and after this step; a different checksum means files were changed. The checksum does not cover files ignored by Git.
-7. **Reviewer (read-only):** read the complete diff from `artifacts/review/changes.diff`, written by `scripts/review-diff.sh` because Reviewer has no shell. Inspect it against requirements, the approved design, ADRs, security/privacy, data integrity, module boundaries, tests and stage scope. Findings must cite file/line, describe a concrete failure scenario and propose a correction. Do not manufacture style-only findings.
-8. **Correction loop:** if there are actionable findings within the approved scope, send them to Developer. Allow at most two correction rounds before stopping and reporting remaining issues. After each correction, the main agent refreshes the diff, Tester reruns affected checks between two matching checksums, and Reviewer rechecks the affected parts of the fresh diff. If a finding requires scope expansion or a new architectural decision, stop for user approval instead.
-9. **Main-agent final verification:** inspect the final diff, run only checks that are missing or affected by later changes, update `docs/status.md` and report actual evidence.
-10. **Human completion review:** the user decides whether the branch is ready for a commit, PR and merge. No automatic commit, push or merge.
+6. **Developer (write-enabled):** implement the approved plan according to the approved design, with its tests and ADRs. Keep the diff focused. Run targeted local checks and report exact commands/results.
+7. **Tester (verification stage):** independently work out what the change affects, directly and transitively, and run those tests (see "Test selection"); report failures, tests left out, missing coverage and anything that could not be verified. Tester does not edit production or test files. The main agent runs `scripts/review-diff.sh` before and after this step; a different checksum means files were changed. The checksum does not cover files ignored by Git.
+8. **Reviewer (read-only):** read the complete diff from `artifacts/review/changes.diff`, written by `scripts/review-diff.sh` because Reviewer has no shell. Inspect it against requirements, the approved design, ADRs, security/privacy, data integrity, module boundaries, tests and stage scope. Findings must cite file/line, describe a concrete failure scenario and propose a correction. Do not manufacture style-only findings.
+9. **Correction loop:** if there are actionable findings within the approved scope, send them to Developer. Allow at most two correction rounds before stopping and reporting remaining issues. After each correction, the main agent refreshes the diff, Tester reruns affected checks between two matching checksums, and Reviewer rechecks the affected parts of the fresh diff. If a finding requires scope expansion or a new architectural decision, stop for user approval instead.
+10. **Main-agent final verification:** inspect the final diff, run only checks that are missing or affected by later changes, update `docs/status.md` and report actual evidence.
+11. **Human completion review:** the user decides whether the branch is ready for a commit, PR and merge. No automatic commit, push or merge.
 
 The Tester is invoked twice: first to plan coverage before implementation, then to verify the result after implementation. This is intentional and should not be collapsed into a single post-hoc test run.
 
@@ -124,7 +125,7 @@ The orchestrator passes each specialist what "Context per role" lists, and the s
 | Technical design: data, contracts, interactions | Only as much as Developer needs to start | Architect |
 | Architecture decisions | The user makes them, from options Planner prepares | Architect proposes a design, the user reviews it |
 
-Planner challenges the requirements. Architect takes them as given, and reports a task only when it cannot be designed as written. Because Architect writes the design, the independent checks on it are plan approval and Reviewer.
+Planner challenges the requirements. Architect takes them as given, and reports a task only when it cannot be designed as written. Because Architect writes the design, the independent checks on it are design approval and Reviewer.
 
 **Who reads the issue:** only Planner and Architect. Developer, Tester and Reviewer work from the approved plan, which holds the acceptance criteria word for word. This keeps unapproved comments away from the roles that change or run code. For Developer and Tester it is an instruction, not a technical limit.
 
@@ -135,7 +136,7 @@ Each role gets enough context to work without guessing, and no more. Extra conte
 | Role | Receives from the main agent | Reads itself | Leaves out |
 |---|---|---|---|
 | Planner | Issue number or task, the flow, the user's answers and chosen approach | Issue, status, relevant PRD/roadmap sections and ADRs, folder and file names | Contents of source and test files |
-| Architect | Issue number, final plan, the user's chosen approach | Issue, ADRs and sections named in the plan, code of the affected modules, their Contracts and consumers, one comparable feature | Unrelated modules; tests, except architecture rules when boundaries change |
+| Architect | Issue number, approved plan, the user's chosen approach | Issue, ADRs and sections named in the plan, code of the affected modules, their Contracts and consumers, one comparable feature | Unrelated modules; tests, except architecture rules when boundaries change |
 | Developer | Approved plan; in Full also the design, ADR drafts and test matrix | Files to change, the example to follow, directly connected code, tests of the changed behaviour, named ADRs | Issue, unrelated modules and tests, documents the plan does not name |
 | Tester | Plan and design; for verification also the diff path, test matrix, and commands Developer ran with results | Existing tests of the affected area, usages traced from the diff, "Test selection" | Issue, unrelated tests, Developer's explanations |
 | Reviewer | Diff path, plan and design | The complete diff, surrounding code, callers and consumers, applicable ADRs | Issue, explanations and conclusions of other agents |
@@ -190,7 +191,7 @@ An override from the user always wins over these defaults. In Claude Code, the e
 | Planner and Architect run only read-only `gh` commands | Enforced by `.claude/hooks/issue-lookup-guard.mjs` (needs Node.js; without it, every command is blocked). Claude Code skips the hook in a folder you have not trusted | Enforced by `.github/hooks/issue-lookup-guard.mjs`, set in the two agent files, but only in a folder permanently trusted in Copilot. Otherwise the hook is skipped without a visible warning, also with `--trust-folder`. A hook that times out does not block. Tested in Copilot CLI 1.0.129, not in VS Code |
 | Push, PR merge, `terraform apply` and `terraform destroy` need approval | `.claude/settings.json` always asks, also for subagents | Instruction only; keep tool approvals enabled |
 | Tester does not change files | Changes to files visible to Git are detected by the checksum from `scripts/review-diff.sh`, not prevented. Changes to ignored files, such as `.env` or `evals/private/`, are not detected; not touching them is instruction only | Same |
-| Plan approval before editing | Instruction only | Instruction only |
+| Plan approval, and design approval in Full, before editing | Instruction only | Instruction only |
 
 The Claude Code permission rules match command text. They catch the usual forms, not every possible spelling, so they are a safety net and not a security boundary. The `Main` ruleset on GitHub remains the actual protection for `main`.
 
