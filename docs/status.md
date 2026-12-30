@@ -1,6 +1,6 @@
 # Project status
 
-**Last updated:** 2026-12-29  
+**Last updated:** 2026-12-30  
 **Update this file at the end of every working session.**
 
 ## Current stage
@@ -18,14 +18,15 @@ Stage 0: foundation and deployment (planned until 2027-01-17).
 - Decision recorded on 2026-12-27: Docker Compose first, Aspire from Stage 2; Compose remains the hosting format (ADR 0008).
 - GitHub repository configured: squash-only pull requests to `main` with `build-test` and `compose-smoke` as required checks, Copilot review, secret scanning with push protection, Dependabot alerts, and CodeQL for C# and GitHub Actions.
 - Solution skeleton merged in pull request #2, with CI passing: API with `/health/live` and `/health/ready`, four empty modules with Contracts, architecture tests with violating fixtures, integration tests, Dockerfile, `compose.yaml`, smoke test and CI workflow (ADR 0013).
+- Agent workflow merged in pull requests #7 and #8: `/ticket` and `/ticket-full` for Claude Code and GitHub Copilot (`docs/agentic-sdlc.md`). Neither has been run on a real issue yet; both are optional until their roadmap experiments.
 
 ## In progress
 
-- Agent workflow on branch `feature/extend-agentic-sdlc`: `/ticket` and `/ticket-full` for Claude Code and GitHub Copilot (`docs/agentic-sdlc.md`). Neither has been run on a real issue yet; both are optional until their roadmap experiments.
+- Clearer agent roles on branch `feat/planner-architect-roles`: Planner checks the requirements and defines the tasks, Architect proposes the technical design in the full flow, and the user decides on both. Each role has a defined reading scope. Copilot has the same command guard as Claude Code, and CI checks the agent configuration.
 
 ## Next steps
 
-1. Review and merge the agent workflow.
+1. Review and merge the clearer agent roles.
 2. Confirm the PostgreSQL provider and deployed topology (#3).
 3. Add Terraform for the Azure learning environment (#4), then deploy the empty application through GitHub Actions OIDC (#5).
 4. Document and test backup and restore (#6) before real household data is entered.
